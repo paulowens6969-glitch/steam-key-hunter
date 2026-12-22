@@ -11,7 +11,7 @@
 main{max-width:760px;margin:auto;padding:18px 0 40px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:23px;font-weight:850;letter-spacing:.3px}.brand span{color:var(--green)}.sub{color:var(--muted);font-size:13px;margin:7px 0 17px}
 .panel{background:rgba(21,30,43,.94);border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 .controls{display:flex;gap:8px;flex-wrap:wrap}button,select,input{font:inherit;border-radius:11px;border:1px solid var(--line);background:#0e1622;color:#f4f7fb;padding:11px 12px}button{cursor:pointer;font-weight:700}button.primary{background:var(--green);color:#092015;border:0}button.active{border-color:var(--green);color:var(--green)}input{width:100%;margin:10px 0}
-.tabs{display:flex;gap:7px}.tabs button{flex:1}.status{font-size:13px;color:var(--muted);margin-top:10px}.status.error{color:#ff9b9b}
+.tabs{display:flex;gap:7px}.tabs button{flex:1;font-size:12px;padding:10px 5px}.status{font-size:13px;color:var(--muted);margin-top:10px}.status.error{color:#ff9b9b}
 .item{padding:13px 0;border-top:1px solid var(--line)}.item:first-child{border-top:0}.item h3{font-size:16px;margin:0 0 6px}.meta{color:var(--muted);font-size:12px;margin-bottom:8px}.desc{color:#d1d9e5;font-size:13px;line-height:1.4;margin:0 0 10px}.item a{color:var(--green);font-weight:700;text-decoration:none}.tag{display:inline-block;border:1px solid #365b48;color:var(--green);border-radius:20px;padding:3px 8px;font-size:11px;margin-right:5px}.empty{color:var(--muted);padding:20px 4px;text-align:center}.fine{font-size:11px;color:var(--muted);line-height:1.45}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.small{font-size:12px;color:var(--muted)}
 </style>
 </head>
@@ -23,6 +23,7 @@ main{max-width:760px;margin:auto;padding:18px 0 40px}.top{display:flex;align-ite
     <button id="freeTab" class="active">Free giveaways</button>
     <button id="dealTab">Steam deals</button>
     <button id="savedTab">Saved</button>
+    <button id="methodsTab">More ways</button>
   </div>
   <input id="search" type="search" placeholder="Search game titles…">
   <div class="controls">
@@ -42,7 +43,7 @@ const $=id=>document.getElementById(id);
 let mode='free',freeItems=[],dealItems=[],saved=JSON.parse(localStorage.getItem('skh-saved')||'[]');
 const setStatus=(s,err=false)=>{$('status').textContent=s;$('status').className='status'+(err?' error':'')};
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function switchMode(m){mode=m;['freeTab','dealTab','savedTab'].forEach((id,i)=>$(id).classList.toggle('active',['free','deals','saved'][i]===m));$('heading').textContent=m==='free'?'Free Steam giveaways':m==='deals'?'Steam store deals':'Saved offers';render();}
+function switchMode(m){mode=m;['freeTab','dealTab','savedTab','methodsTab'].forEach((id,i)=>$(id).classList.toggle('active',['free','deals','saved','methods'][i]===m));$('heading').textContent=m==='free'?'Free Steam giveaways':m==='deals'?'Steam store deals':m==='saved'?'Saved offers':'More ways to get free keys';if(m==='methods')$('search').value='';render();}
 async function searchAll(){
  $('refresh').disabled=true;setStatus('Searching current listings…');
  try{
@@ -59,7 +60,16 @@ async function searchAll(){
  }catch(e){setStatus('Steam deal prices unavailable: '+e.message,true);}
  $('refresh').disabled=false;render();
 }
+const moreWays=[
+ {title:'Alienware Arena',tag:'Daily rewards + key drops',desc:'Earn Arena Reward Points through daily logins, quests and selected activities. Use points for rewards and watch for limited Steam key giveaways. Some keys are not Steam keys and offers can be region-limited.',url:'https://www.alienwarearena.com/rewards'},
+ {title:'SteamGifts',tag:'Community giveaways',desc:'Enter community-run draws for Steam gifts and keys. Winning is not guaranteed; some giveaways require account level or points.',url:'https://www.steamgifts.com/'},
+ {title:'IndieGala Giveaways',tag:'Giveaway draws',desc:'Join current giveaways for a chance to win Steam keys. Some entries use tickets or site currency, so check the entry cost and rules before joining.',url:'https://app.indiegala.com/giveaways'},
+ {title:'Fanatical Freebies',tag:'Limited free promotions',desc:'Watch for publisher promotions that sometimes offer free Steam keys. Key quantities, newsletter requirements and regional restrictions can apply.',url:'https://www.fanatical.com/en/games/free-games'},
+ {title:'GG.deals – Free Steam keys',tag:'Giveaway tracker',desc:'Browse a further list of free Steam key promotions and check each original giveaway page for the real claim rules and availability.',url:'https://gg.deals/news/pc/free-steam-keys/'},
+ {title:'GamerPower – All PC giveaways',tag:'More giveaway listings',desc:'Browse PC giveaways beyond the Steam-only feed. Check the platform label carefully because not every offer is for Steam.',url:'https://www.gamerpower.com/giveaways/pc'}
+];
 function currentItems(){
+ if(mode==='methods')return moreWays;
  if(mode==='saved')return saved;
  let arr=mode==='free'?freeItems:dealItems;
  const q=$('search').value.trim().toLowerCase();
@@ -70,7 +80,8 @@ function currentItems(){
  return arr;
 }
 function render(){
- const arr=currentItems();$('count').textContent=arr.length+' results';
+ const arr=currentItems();$('count').textContent=arr.length+(mode==='methods'?' sources':' results');
+ if(mode==='methods'){$('results').innerHTML=arr.map(x=>`<article class="item"><h3>${esc(x.title)}</h3><div class="meta"><span class="tag">${esc(x.tag)}</span></div><p class="desc">${esc(x.desc)}</p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Visit source ↗</a></article>`).join('');return;}
  if(!arr.length){$('results').innerHTML='<div class="empty">No matching offers found. Try another search or refresh.</div>';return;}
  $('results').innerHTML=arr.map(x=>{
   const isDeal=!!x.dealID;
@@ -91,6 +102,6 @@ function toggleSave(key){
  else saved.push({...item,_key:key});
  localStorage.setItem('skh-saved',JSON.stringify(saved));render();
 }
-$('freeTab').onclick=()=>switchMode('free');$('dealTab').onclick=()=>switchMode('deals');$('savedTab').onclick=()=>switchMode('saved');
+$('freeTab').onclick=()=>switchMode('free');$('dealTab').onclick=()=>switchMode('deals');$('savedTab').onclick=()=>switchMode('saved');$('methodsTab').onclick=()=>switchMode('methods');
 $('refresh').onclick=searchAll;$('search').oninput=render;$('sort').onchange=render;$('clear').onclick=()=>{$('search').value='';render();};
 </script></body></html>
