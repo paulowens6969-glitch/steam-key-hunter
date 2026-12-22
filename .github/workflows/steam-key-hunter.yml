@@ -1,5 +1,10 @@
 name: Steam Key Hunter scan
 on:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/scan_giveaways.py"
+      - ".github/workflows/steam-key-hunter.yml"
   schedule:
     - cron: "17 * * * *"
   workflow_dispatch:
