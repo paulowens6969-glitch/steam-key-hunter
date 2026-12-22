@@ -29,7 +29,10 @@ main{max-width:760px;margin:auto;padding:18px 0 40px}.top{display:flex;align-ite
   <div class="controls">
     <select id="sort"><option value="newest">Newest first</option><option value="popular">Most popular</option><option value="value">Highest value</option></select>
     <button id="clear">Clear search</button>
+    <button id="autoCheck" class="active">▶ Auto-check: OFF</button>
+    <button id="enableAlerts">🔔 Enable alerts</button>
   </div>
+  <div class="small">Auto-check runs every 15 minutes while this page is open. For checks while the app is closed, use ChatGPT's New Steam Giveaways monitor.</div>
   <div id="status" class="status">Ready. Tap Search to load current offers.</div>
 </div>
 <div class="panel">
@@ -41,6 +44,10 @@ main{max-width:760px;margin:auto;padding:18px 0 40px}.top{display:flex;align-ite
 <script>
 const $=id=>document.getElementById(id);
 let mode='free',freeItems=[],dealItems=[],saved=JSON.parse(localStorage.getItem('skh-saved')||'[]');
+let autoTimer=null, autoEnabled=false;
+let seenGiveawayIds=new Set(JSON.parse(localStorage.getItem('skh-seen-giveaways')||'[]'));
+let hasBaseline=seenGiveawayIds.size>0;
+
 const setStatus=(s,err=false)=>{$('status').textContent=s;$('status').className='status'+(err?' error':'')};
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function switchMode(m){mode=m;['freeTab','dealTab','savedTab','methodsTab'].forEach((id,i)=>$(id).classList.toggle('active',['free','deals','saved','methods'][i]===m));$('heading').textContent=m==='free'?'Free Steam giveaways':m==='deals'?'Steam store deals':m==='saved'?'Saved offers':'More ways to get free keys';if(m==='methods')$('search').value='';render();}
@@ -50,6 +57,19 @@ async function searchAll(){
   const r=await fetch('https://www.gamerpower.com/api/giveaways?platform=steam&type=game&sort-by=date');
   if(!r.ok)throw new Error('Giveaway service returned '+r.status);
   const data=await r.json();freeItems=Array.isArray(data)?data:[];
+  const currentIds=freeItems.map(x=>String(x.id)).filter(Boolean);
+  if(hasBaseline && autoEnabled){
+    const fresh=freeItems.filter(x=>!seenGiveawayIds.has(String(x.id)));
+    if(fresh.length){
+      setStatus('Found '+fresh.length+' new giveaway(s)! Check the top of the list.',false);
+      if('Notification' in window && Notification.permission==='granted'){
+        new Notification('Steam Key Hunter: new giveaway',{body:fresh.slice(0,3).map(x=>x.title).join(', ')});
+      }
+    }
+  }
+  currentIds.forEach(id=>seenGiveawayIds.add(id));
+  localStorage.setItem('skh-seen-giveaways',JSON.stringify([...seenGiveawayIds].slice(-500)));
+  hasBaseline=true;
   setStatus('Giveaways refreshed. Loading Steam prices…');
  }catch(e){setStatus('Could not load giveaways: '+e.message+'. Try again later.',true);}
  try{
@@ -109,4 +129,17 @@ function toggleSave(key){
 }
 $('freeTab').onclick=()=>switchMode('free');$('dealTab').onclick=()=>switchMode('deals');$('savedTab').onclick=()=>switchMode('saved');$('methodsTab').onclick=()=>switchMode('methods');
 $('refresh').onclick=searchAll;$('search').oninput=render;$('sort').onchange=render;$('clear').onclick=()=>{$('search').value='';render();};
+$('autoCheck').onclick=()=>{
+ autoEnabled=!autoEnabled;
+ $('autoCheck').textContent=autoEnabled?'⏸ Auto-check: ON':'▶ Auto-check: OFF';
+ $('autoCheck').classList.toggle('active',autoEnabled);
+ if(autoTimer){clearInterval(autoTimer);autoTimer=null;}
+ if(autoEnabled){if(!hasBaseline)searchAll();autoTimer=setInterval(searchAll,15*60*1000);setStatus('Auto-check is ON. Checking every 15 minutes while this page stays open.');}
+ else setStatus('Auto-check is OFF.');
+};
+$('enableAlerts').onclick=async()=>{
+ if(!('Notification' in window)){setStatus('This browser does not support notifications. Keep the app open for new-offer checks.',true);return;}
+ const permission=await Notification.requestPermission();
+ setStatus(permission==='granted'?'Alerts enabled for new giveaways.':'Notifications were not enabled. Auto-check still works while this page is open.');
+};
 </script></body></html>
