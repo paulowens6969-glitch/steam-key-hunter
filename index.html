@@ -40,7 +40,7 @@ main{max-width:760px;margin:auto;padding:18px 0 40px}.top{display:flex;align-ite
   <div class="row"><strong id="heading">Free Steam giveaways</strong><span id="count" class="small">0 results</span></div>
   <div id="results"><div class="empty">Tap Search to find current offers.</div></div>
 </div>
-<p class="fine">Giveaway listings are supplied by <a href="https://www.gamerpower.com/" target="_blank" rel="noopener">GamerPower</a>. Deal prices are supplied by <a href="https://www.cheapshark.com/" target="_blank" rel="noopener">CheapShark</a>. Offers can expire or run out. A listing is not proof that a Steam key is unused or guaranteed to activate. Always check the destination and never pay a fee or enter your Steam password to claim a giveaway.</p>
+<p class="fine">Giveaway listings are supplied by <a href="https://www.gamerpower.com/" target="_blank" rel="noopener">GamerPower</a>. Deal prices are supplied by <a href="https://www.cheapshark.com/" target="_blank" rel="noopener">CheapShark</a>. Offers can expire or run out. A listing is not proof that a Steam key is unused or guaranteed to activate. The app never stores keys or Steam passwords. After you obtain a key, use Got a key? Redeem to copy it and open Steam’s activation page; you must complete activation yourself. Always check the destination and never pay a fee or enter your Steam password to claim a giveaway.</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
@@ -133,9 +133,22 @@ function render(){
    const type=reddit?'COMMUNITY POST — VERIFY':'GIVEAWAY LISTING';
    const key='bot:'+x.id;
    const active=saved.some(s=>s._key===key);
-   return `<article class="item"><h3>${esc(x.title||'Untitled offer')}</h3><div class="meta"><span class="tag">${type}</span> ${esc(x.source||'Unknown source')} · Expires: ${esc(x.expiry||'Not stated')} · Region: ${esc(x.region||'Not stated')}</div><p class="desc">${esc(x.note||'Check availability and rules at the source.')} </p><div class="row"><a href="${esc(x.url||'#')}" target="_blank" rel="noopener noreferrer">${reddit?'Review post':'Open claim page'} ↗</a><button data-save="${esc(key)}">${active?'★ Saved':'☆ Save'}</button></div></article>`;
+   return `<article class="item"><h3>${esc(x.title||'Untitled offer')}</h3><div class="meta"><span class="tag">${type}</span> ${esc(x.source||'Unknown source')} · Expires: ${esc(x.expiry||'Not stated')} · Region: ${esc(x.region||'Not stated')}</div><p class="desc">${esc(x.note||'Check availability and rules at the source.')} </p><div class="row"><a href="${esc(x.url||'#')}" target="_blank" rel="noopener noreferrer">${reddit?'Review post':'Open claim page'} ↗</a><button data-save="${esc(key)}">${active?'★ Saved':'☆ Save'}</button><button data-redeem="1">Got a key? Redeem</button></div></article>`;
   }).join('');
   document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>toggleBotSave(b.dataset.save)));
+  document.querySelectorAll('[data-redeem]').forEach(b=>b.addEventListener('click',async()=>{
+    const key=window.prompt('Paste the Steam key you received from the giveaway provider. It will not be saved by this app:');
+    if(!key || !key.trim())return;
+    const clean=key.trim();
+    const steamTab=window.open('https://store.steampowered.com/account/registerkey/','_blank','noopener');
+    try{
+      await navigator.clipboard.writeText(clean);
+      setStatus('Key copied. Paste it into Steam’s product activation page and complete activation yourself.');
+    }catch(e){
+      setStatus('Steam activation page opened. Clipboard access was blocked; copy the key manually and paste it into Steam.',true);
+    }
+    if(!steamTab)setStatus('Your browser blocked the new tab. Open https://store.steampowered.com/account/registerkey/ and paste your key.',true);
+  }));
   return;
  }
  if(!arr.length){$('results').innerHTML='<div class="empty">No matching offers found. Try another search or refresh.</div>';return;}
