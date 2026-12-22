@@ -20,7 +20,7 @@ def clean_url(url):
     if not isinstance(url, str) or not url.startswith("https://"):
         return ""
     try:
-        host = re.sub(r"^www\\.", "", url.split("/", 3)[2].split(":")[0].lower())
+        host = url.split("/", 3)[2].split(":")[0].lower().removeprefix("www.")
         return url if host else ""
     except Exception:
         return ""
