@@ -21,6 +21,7 @@ main{max-width:760px;margin:auto;padding:18px 0 40px}.top{display:flex;align-ite
 <div class="panel">
   <div class="tabs">
     <button id="freeTab" class="active">Free giveaways</button>
+    <button id="botTab">Bot finds</button>
     <button id="dealTab">Steam deals</button>
     <button id="savedTab">Saved</button>
     <button id="methodsTab">More ways</button>
@@ -43,14 +44,14 @@ main{max-width:760px;margin:auto;padding:18px 0 40px}.top{display:flex;align-ite
 </main>
 <script>
 const $=id=>document.getElementById(id);
-let mode='free',freeItems=[],dealItems=[],saved=JSON.parse(localStorage.getItem('skh-saved')||'[]');
+let mode='free',freeItems=[],dealItems=[],botItems=[],saved=JSON.parse(localStorage.getItem('skh-saved')||'[]');
 let autoTimer=null, autoEnabled=false;
 let seenGiveawayIds=new Set(JSON.parse(localStorage.getItem('skh-seen-giveaways')||'[]'));
 let hasBaseline=seenGiveawayIds.size>0;
 
 const setStatus=(s,err=false)=>{$('status').textContent=s;$('status').className='status'+(err?' error':'')};
 function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-function switchMode(m){mode=m;['freeTab','dealTab','savedTab','methodsTab'].forEach((id,i)=>$(id).classList.toggle('active',['free','deals','saved','methods'][i]===m));$('heading').textContent=m==='free'?'Free Steam giveaways':m==='deals'?'Steam store deals':m==='saved'?'Saved offers':'More ways to get free keys';if(m==='methods')$('search').value='';render();}
+function switchMode(m){mode=m;['freeTab','botTab','dealTab','savedTab','methodsTab'].forEach((id,i)=>$(id).classList.toggle('active',['free','bot','deals','saved','methods'][i]===m));$('heading').textContent=m==='free'?'Free Steam giveaways':m==='bot'?'Automatic bot discoveries':m==='deals'?'Steam store deals':m==='saved'?'Saved offers':'More ways to get free keys';if(m==='methods')$('search').value='';render();}
 async function searchAll(){
  $('refresh').disabled=true;setStatus('Searching current listings…');
  try{
@@ -58,6 +59,24 @@ async function searchAll(){
   if(!r.ok)throw new Error('Giveaway service returned '+r.status);
   const data=await r.json();freeItems=Array.isArray(data)?data:[];
   const currentIds=freeItems.map(x=>String(x.id)).filter(Boolean);
+  try {
+    const feed=await fetch('offers.json?ts='+Date.now(),{cache:'no-store'});
+    if(feed.ok){
+      const payload=await feed.json();
+      const incoming=Array.isArray(payload.offers)?payload.offers:[];
+      const seenBot=new Set(JSON.parse(localStorage.getItem('skh-seen-bot')||'[]'));
+      const freshBot=incoming.filter(x=>x.id&&!seenBot.has(String(x.id)));
+      if(autoEnabled && seenBot.size && freshBot.length){
+        setStatus('Bot found '+freshBot.length+' new offer(s). Open Bot finds to review them.');
+        if('Notification' in window && Notification.permission==='granted'){
+          new Notification('Steam Key Hunter: new bot finds',{body:freshBot.slice(0,3).map(x=>x.title).join(', ')});
+        }
+      }
+      incoming.forEach(x=>{if(x.id)seenBot.add(String(x.id));});
+      localStorage.setItem('skh-seen-bot',JSON.stringify([...seenBot].slice(-1000)));
+      botItems=incoming;
+    }
+  } catch(feedError) { console.warn('Bot feed not available yet',feedError); }
   if(hasBaseline && autoEnabled){
     const fresh=freeItems.filter(x=>!seenGiveawayIds.has(String(x.id)));
     if(fresh.length){
@@ -95,6 +114,7 @@ const moreWays=[
 ];
 function currentItems(){
  if(mode==='methods')return moreWays;
+ if(mode==='bot'){const q=$('search').value.trim().toLowerCase();return botItems.filter(x=>(x.title||'').toLowerCase().includes(q));}
  if(mode==='saved')return saved;
  let arr=mode==='free'?freeItems:dealItems;
  const q=$('search').value.trim().toLowerCase();
@@ -107,6 +127,17 @@ function currentItems(){
 function render(){
  const arr=currentItems();$('count').textContent=arr.length+(mode==='methods'?' sources':' results');
  if(mode==='methods'){$('results').innerHTML=arr.map(x=>`<article class="item"><h3>${esc(x.title)}</h3><div class="meta"><span class="tag">${esc(x.tag)}</span></div><p class="desc">${esc(x.desc)}</p><a href="${esc(x.url)}" target="_blank" rel="noopener noreferrer">Visit source ↗</a></article>`).join('');return;}
+ if(mode==='bot'){
+  $('results').innerHTML=arr.map(x=>{
+   const reddit=(x.source||'').startsWith('Reddit');
+   const type=reddit?'COMMUNITY POST — VERIFY':'GIVEAWAY LISTING';
+   const key='bot:'+x.id;
+   const active=saved.some(s=>s._key===key);
+   return `<article class="item"><h3>${esc(x.title||'Untitled offer')}</h3><div class="meta"><span class="tag">${type}</span> ${esc(x.source||'Unknown source')} · Expires: ${esc(x.expiry||'Not stated')} · Region: ${esc(x.region||'Not stated')}</div><p class="desc">${esc(x.note||'Check availability and rules at the source.')} </p><div class="row"><a href="${esc(x.url||'#')}" target="_blank" rel="noopener noreferrer">${reddit?'Review post':'Open claim page'} ↗</a><button data-save="${esc(key)}">${active?'★ Saved':'☆ Save'}</button></div></article>`;
+  }).join('');
+  document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>toggleBotSave(b.dataset.save)));
+  return;
+ }
  if(!arr.length){$('results').innerHTML='<div class="empty">No matching offers found. Try another search or refresh.</div>';return;}
  $('results').innerHTML=arr.map(x=>{
   const isDeal=!!x.dealID;
@@ -119,6 +150,7 @@ function render(){
  }).join('');
  document.querySelectorAll('[data-save]').forEach(b=>b.addEventListener('click',()=>toggleSave(b.dataset.save)));
 }
+function toggleBotSave(key){const item=botItems.find(x=>'bot:'+x.id===key);if(!item)return;if(saved.some(x=>x._key===key))saved=saved.filter(x=>x._key!==key);else saved.push({...item,_key:key});localStorage.setItem('skh-saved',JSON.stringify(saved));render();}
 function toggleSave(key){
  let item=[...freeItems,...dealItems].find(x=>(x.dealID?'deal:'+x.dealID:'giveaway:'+x.id)===key);
  if(!item)item=saved.find(x=>x._key===key);
@@ -127,7 +159,7 @@ function toggleSave(key){
  else saved.push({...item,_key:key});
  localStorage.setItem('skh-saved',JSON.stringify(saved));render();
 }
-$('freeTab').onclick=()=>switchMode('free');$('dealTab').onclick=()=>switchMode('deals');$('savedTab').onclick=()=>switchMode('saved');$('methodsTab').onclick=()=>switchMode('methods');
+$('freeTab').onclick=()=>switchMode('free');$('botTab').onclick=()=>switchMode('bot');$('dealTab').onclick=()=>switchMode('deals');$('savedTab').onclick=()=>switchMode('saved');$('methodsTab').onclick=()=>switchMode('methods');
 $('refresh').onclick=searchAll;$('search').oninput=render;$('sort').onchange=render;$('clear').onclick=()=>{$('search').value='';render();};
 $('autoCheck').onclick=()=>{
  autoEnabled=!autoEnabled;
