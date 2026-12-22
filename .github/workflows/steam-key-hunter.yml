@@ -1,0 +1,30 @@
+name: Steam Key Hunter scan
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: steam-key-hunter-scan
+  cancel-in-progress: true
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan public giveaway sources
+        run: python scripts/scan_giveaways.py
+      - name: Publish latest results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add offers.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update giveaway scan results"
+            git push
+          fi
