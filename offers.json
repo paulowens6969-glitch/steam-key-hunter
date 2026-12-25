@@ -1,19 +1,7 @@
 {
-  "updated_at": "2026-12-25T17:41:57.973397+00:00",
-  "count": 5,
+  "updated_at": "2026-12-25T22:49:03.072046+00:00",
+  "count": 4,
   "offers": [
-    {
-      "id": "steam-844890-keep-2026-12-06",
-      "title": "World of Warships — Starter Pack: Ishizuchi",
-      "source": "FreeSteamGames.now",
-      "url": "https://store.steampowered.com/app/844890/?cc=US&l=english",
-      "kind": "dlc",
-      "expiry": "2026-12-25T18:00:00+00:00",
-      "region": "US",
-      "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T17:41:57.973397+00:00",
-      "status": "Active — expiry date is in the future"
-    },
     {
       "id": "steam-5557680-keep-2026-12-21",
       "title": "Avatar Legends: The Fighting Game - Tagah Character Pack",
@@ -23,7 +11,7 @@
       "expiry": "2026-12-28T17:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T17:41:57.973397+00:00",
+      "checked_at": "2026-12-25T22:49:03.072046+00:00",
       "status": "Active — expiry date is in the future"
     },
     {
@@ -35,7 +23,7 @@
       "expiry": "2027-01-04T18:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T17:41:57.973397+00:00",
+      "checked_at": "2026-12-25T22:49:03.072046+00:00",
       "status": "Active — expiry date is in the future"
     },
     {
@@ -47,7 +35,7 @@
       "expiry": "2027-01-04T18:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T17:41:57.973397+00:00",
+      "checked_at": "2026-12-25T22:49:03.072046+00:00",
       "status": "Active — expiry date is in the future"
     },
     {
@@ -59,7 +47,7 @@
       "expiry": "2027-01-12T00:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T17:41:57.973397+00:00",
+      "checked_at": "2026-12-25T22:49:03.072046+00:00",
       "status": "Active — expiry date is in the future"
     }
   ],
