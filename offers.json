@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-25T02:32:06.950086+00:00",
+  "updated_at": "2026-12-25T10:23:50.694335+00:00",
   "count": 5,
   "offers": [
     {
@@ -11,7 +11,7 @@
       "expiry": "2026-12-25T18:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T02:32:06.950086+00:00",
+      "checked_at": "2026-12-25T10:23:50.694335+00:00",
       "status": "Active — expiry date is in the future"
     },
     {
@@ -23,7 +23,7 @@
       "expiry": "2026-12-28T17:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T02:32:06.950086+00:00",
+      "checked_at": "2026-12-25T10:23:50.694335+00:00",
       "status": "Active — expiry date is in the future"
     },
     {
@@ -35,7 +35,7 @@
       "expiry": "2027-01-04T18:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T02:32:06.950086+00:00",
+      "checked_at": "2026-12-25T10:23:50.694335+00:00",
       "status": "Active — expiry date is in the future"
     },
     {
@@ -47,7 +47,7 @@
       "expiry": "2027-01-04T18:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T02:32:06.950086+00:00",
+      "checked_at": "2026-12-25T10:23:50.694335+00:00",
       "status": "Active — expiry date is in the future"
     },
     {
@@ -59,7 +59,7 @@
       "expiry": "2027-01-12T00:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-25T02:32:06.950086+00:00",
+      "checked_at": "2026-12-25T10:23:50.694335+00:00",
       "status": "Active — expiry date is in the future"
     }
   ],
