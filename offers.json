@@ -1,19 +1,7 @@
 {
-  "updated_at": "2026-12-28T16:46:46.203314+00:00",
-  "count": 4,
+  "updated_at": "2026-12-29T01:05:03.489111+00:00",
+  "count": 3,
   "offers": [
-    {
-      "id": "steam-5557680-keep-2026-12-21",
-      "title": "Avatar Legends: The Fighting Game - Tagah Character Pack",
-      "source": "FreeSteamGames.now",
-      "url": "https://store.steampowered.com/app/5557680/?cc=US&l=english",
-      "kind": "dlc",
-      "expiry": "2026-12-28T17:00:00+00:00",
-      "region": "US",
-      "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-28T16:46:46.203314+00:00",
-      "status": "Active — expiry date is in the future"
-    },
     {
       "id": "steam-222621-keep-2026-12-17",
       "title": "The Holiday Express",
@@ -23,7 +11,7 @@
       "expiry": "2027-01-04T18:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-28T16:46:46.203314+00:00",
+      "checked_at": "2026-12-29T01:05:03.489111+00:00",
       "status": "Active — expiry date is in the future"
     },
     {
@@ -35,7 +23,7 @@
       "expiry": "2027-01-04T18:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-28T16:46:46.203314+00:00",
+      "checked_at": "2026-12-29T01:05:03.489111+00:00",
       "status": "Active — expiry date is in the future"
     },
     {
@@ -47,7 +35,7 @@
       "expiry": "2027-01-12T00:00:00+00:00",
       "region": "US",
       "note": "Expiry checked automatically. Check whether this is a full game or DLC and confirm your region.",
-      "checked_at": "2026-12-28T16:46:46.203314+00:00",
+      "checked_at": "2026-12-29T01:05:03.489111+00:00",
       "status": "Active — expiry date is in the future"
     }
   ],
